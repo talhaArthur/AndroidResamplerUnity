@@ -1,24 +1,22 @@
 @file:Suppress("UnstableApiUsage")
 
 import org.gradle.kotlin.dsl.withType
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.kotlinAndroid)
-    alias(libs.plugins.compose.compiler)
 }
 
 android {
     namespace = "io.github.nailik.androidresampler_demo"
-    compileSdk = 36
+    compileSdk = 33
 
     defaultConfig {
         applicationId = "io.github.nailik.androidresampler_demo"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 33
         versionCode = 1
         versionName = "1.0"
 
@@ -38,13 +36,16 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_22
-        targetCompatibility = JavaVersion.VERSION_22
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
         compose = true
     }
-    packaging {
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.3.1"
+    }
+    packagingOptions {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
@@ -72,7 +73,7 @@ dependencies {
 }
 
 tasks.withType<KotlinCompile>().configureEach {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_22)
+    kotlinOptions {
+        jvmTarget = "11"
     }
 }

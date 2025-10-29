@@ -12,10 +12,12 @@ class Resampler(
     private val audioProcessor = AudioProcessorFactory.createAudioProcessor(configuration)
 
     fun resample(inputData: ByteArray): ByteArray {
+        if (isDisposed) error("Resampler is disposed")
         return audioProcessor.processData(inputData)
     }
 
     fun dispose() {
+        if (isDisposed) return
         isDisposed = true
         audioProcessor.release()
     }

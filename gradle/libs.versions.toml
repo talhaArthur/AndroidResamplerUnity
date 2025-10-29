@@ -1,16 +1,16 @@
 [versions]
-activity-compose = "1.10.1"
-agp = "8.12.0"
-kotlin = "2.2.0"
-core-ktx = "1.16.0"
+activity-compose = "1.6.1"
+agp = "7.3.1"
+kotlin = "1.7.10"
+core-ktx = "1.9.0"
 junit = "4.13.2"
-androidx-test-ext-junit = "1.3.0"
-espresso-core = "3.7.0"
-kotlinx-collections-immutable = "0.4.0"
-ui = "1.8.3"
-lifecycle-runtime-ktx = "2.9.2"
-compose-bom = "2025.07.00"
-maven-publish = "0.34.0"
+androidx-test-ext-junit = "1.1.5"
+espresso-core = "3.5.1"
+kotlinx-collections-immutable = "0.3.5"
+ui = "1.3.1"
+lifecycle-runtime-ktx = "2.5.1"
+compose-bom = "2022.12.00"
+maven-publish = "0.25.3"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
@@ -33,6 +33,5 @@ material3 = { group = "androidx.compose.material3", name = "material3" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
 kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 mavenPublish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
 

@@ -5,7 +5,6 @@ import io.github.nailik.androidresampler.ResamplerConfiguration
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.ceil
-import kotlin.math.min
 
 /**
  * Implementation of audio processor that uses Oboe library
@@ -42,21 +41,37 @@ internal class OboeAudioProcessor(
         val sourceBuffer = ByteBuffer.allocateDirect(sourceData.size).order(ByteOrder.LITTLE_ENDIAN)
         sourceBuffer.put(sourceData)
 
+        // Prepare source buffer for native read
+        sourceBuffer.rewind()
+        sourceBuffer.limit(sourceData.size)
+
         val targetBuffer =
             ByteBuffer.allocateDirect(targetBufferCapacity).order(ByteOrder.LITTLE_ENDIAN)
 
         val targetSampleCount = processAudioFrame(sourceBuffer, sourceSampleCount, targetBuffer, targetBufferCapacity)
-        val targetBufferSize =
-            targetSampleCount * BYTES_PER_SAMPLE * configuration.outputChannel.count
 
-        //limit to resulting targetBufferSize only if it's smaller than the initial targetBufferCapacity
-        val limit = min(targetBufferSize, targetBufferCapacity)
+        if (targetSampleCount < 0) {
+            error("Native processAudioFrame returned negative sample count: $targetSampleCount")
+        }
+
+        val targetBufferSizeLong =
+            targetSampleCount.toLong() * BYTES_PER_SAMPLE.toLong() * configuration.outputChannel.count.toLong()
+
+        if (targetBufferSizeLong < 0L || targetBufferSizeLong > Int.MAX_VALUE.toLong()) {
+            error("Computed target buffer size out of Int range: $targetBufferSizeLong")
+        }
+
+        val targetBufferSize = targetBufferSizeLong.toInt()
+
+        if (targetBufferSize > targetBufferCapacity) {
+            error("Native returned more samples ($targetSampleCount) than target buffer capacity allows: $targetBufferCapacity bytes")
+        }
 
         targetBuffer.rewind()
-        targetBuffer.limit(limit)
+        targetBuffer.limit(targetBufferSize)
         targetBuffer.position(0)
 
-        val targetData = ByteArray(limit)
+        val targetData = ByteArray(targetBufferSize)
         targetBuffer.get(targetData)
 
         return targetData
